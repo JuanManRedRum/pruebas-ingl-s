@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SENA - Quiz: Present Perfect in Information Systems</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 800px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: auto; }
+        .header { border-bottom: 3px solid #39A900; margin-bottom: 20px; padding-bottom: 10px; }
+        .question { margin-bottom: 25px; display: none; }
+        .active { display: block; }
+        .tip { color: #d9534f; font-size: 0.9em; margin-top: 10px; display: none; font-style: italic; }
+        button { background: #39A900; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #2d8500; }
+        input[type="text"] { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Gestión Documental: Information Systems Assessment</h2>
+            <p>Competencia: Interacción en Lengua Inglesa (RAP 5 & 6)</p>
+        </div>
+
+        <div id="setup">
+            <label>Nombre Completo:</label>
+            <input type="text" id="studentName" placeholder="Ej: Juan Pérez">
+            <label>Grupo / Ficha:</label>
+            <input type="text" id="group" placeholder="Ej: 2145678">
+            <button onclick="startQuiz()">Comenzar Evaluación</button>
+        </div>
+
+        <div id="quiz" style="display:none;">
+            <div id="questionContainer"></div>
+            <p id="tipBox" class="tip"></p>
+            <br>
+            <button id="nextBtn" onclick="checkAnswer()">Siguiente Pregunta</button>
+        </div>
+
+        <div id="result" style="display:none;">
+            <h3 id="scoreText"></h3>
+            <p id="status"></p>
+            <button onclick="location.reload()">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Our department _______ the new Digital Archive System this morning.",
+                options: ["has implemented", "have implemented", "implementing", "has implement"],
+                correct: 0,
+                tip: "Tip: 'Department' es tercera persona singular (it), por lo tanto requiere 'has' + participio pasado (-ed)."
+            },
+            {
+                q: "The technicians _______ all the physical records to the cloud database yet.",
+                options: ["hasn't uploaded", "haven't uploaded", "not upload", "has uploaded"],
+                correct: 1,
+                tip: "Tip: 'Technicians' es plural (they), usamos 'haven't' para la negación en Present Perfect."
+            },
+            {
+                q: "_______ you ever _______ a Data Migration process before?",
+                options: ["Has / did", "Have / done", "Have / do", "Has / done"],
+                correct: 1,
+                tip: "Tip: Para preguntas con 'you', usamos 'Have' y el participio del verbo do, que es 'done'."
+            },
+            {
+                q: "The manager _______ the Retention Schedule (TRD) according to the new law.",
+                options: ["have updated", "has updated", "has update", "updating"],
+                correct: 1,
+                tip: "Tip: 'The manager' (he/she) usa 'has'. El participio de update es 'updated'."
+            },
+            {
+                q: "I _______ the security backups every Friday since 2020.",
+                options: ["have performed", "has performed", "performed", "have perform"],
+                correct: 0,
+                tip: "Tip: 'I' siempre se acompaña de 'have'. 'Since' indica una acción que empezó en el pasado y continúa."
+            },
+            {
+                q: "We _______ several errors in the metadata entry.",
+                options: ["has found", "have find", "have found", "finded"],
+                correct: 2,
+                tip: "Tip: El participio de 'find' es irregular: 'found'. Usamos 'have' para 'We'."
+            },
+            {
+                q: "The software _______ a report about document flow.",
+                options: ["has generated", "have generated", "has generate", "is generated"],
+                correct: 0,
+                tip: "Tip: 'The software' es singular. Requiere 'has' + el participio regular 'generated'."
+            },
+            {
+                q: "Have they _______ the access permissions for the new users?",
+                options: ["configure", "configured", "configurating", "has configured"],
+                correct: 1,
+                tip: "Tip: En preguntas de Present Perfect, el verbo principal siempre debe ir en participio pasado."
+            },
+            {
+                q: "She _______ as a Records Officer for five years.",
+                options: ["has worked", "have worked", "has work", "worked"],
+                correct: 0,
+                tip: "Tip: Tercera persona 'She' + 'has' + participio. 'For' indica duración."
+            },
+            {
+                q: "The Information System _______ stable after the last update.",
+                options: ["have remained", "has remained", "remained", "has remain"],
+                correct: 1,
+                tip: "Tip: 'System' (it) usa 'has'. El participio de remain es 'remained'."
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let studentData = { name: "", group: "", responses: [] };
+
+        function startQuiz() {
+            studentData.name = document.getElementById('studentName').value;
+            studentData.group = document.getElementById('group').value;
+            if(!studentData.name || !studentData.group) return alert("Por favor completa tus datos");
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('quiz').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const container = document.getElementById('questionContainer');
+            const item = questions[currentQ];
+            container.innerHTML = `<h4>Pregunta ${currentQ + 1}:</h4><p>${item.q}</p>`;
+            item.options.forEach((opt, i) => {
+                container.innerHTML += `<input type="radio" name="opt" value="${i}"> ${opt}<br>`;
+            });
+        }
+
+        function checkAnswer() {
+            const selected = document.querySelector('input[name="opt"]:checked');
+            if(!selected) return alert("Selecciona una opción");
+
+            const isCorrect = parseInt(selected.value) === questions[currentQ].correct;
+            const tipBox = document.getElementById('tipBox');
+
+            if(isCorrect) {
+                score++;
+                tipBox.style.display = 'none';
+                studentData.responses.push(true);
+                advance();
+            } else {
+                tipBox.innerText = questions[currentQ].tip;
+                tipBox.style.display = 'block';
+                studentData.responses.push(false);
+                // Damos un tiempo para leer el tip antes de seguir o dejamos que presione de nuevo
+                document.getElementById('nextBtn').innerText = "Entendido, Siguiente";
+                document.getElementById('nextBtn').onclick = advance;
+            }
+        }
+
+        function advance() {
+            document.getElementById('tipBox').style.display = 'none';
+            document.getElementById('nextBtn').innerText = "Siguiente Pregunta";
+            document.getElementById('nextBtn').onclick = checkAnswer;
+            currentQ++;
+            if(currentQ < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('result').style.display = 'block';
+            const percent = (score / questions.length) * 100;
+            const approved = percent >= 90;
+            
+            document.getElementById('scoreText').innerText = `Puntaje: ${percent}% (${score}/${questions.length})`;
+            document.getElementById('status').innerText = approved ? "¡APROBADO! Excelente dominio técnico." : "NO APROBADO. Debes repasar el Present Perfect y su uso en sistemas.";
+            document.getElementById('status').style.color = approved ? "green" : "red";
+
+            // Guardar para el instructor
+            const allResults = JSON.parse(localStorage.getItem('sena_quiz_results') || "[]");
+            allResults.push({ ...studentData, score: percent, approved });
+            localStorage.setItem('sena_quiz_results', JSON.stringify(allResults));
+        }
+    </script>
+</body>
+</html>
